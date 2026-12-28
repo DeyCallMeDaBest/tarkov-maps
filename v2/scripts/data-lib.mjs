@@ -132,7 +132,7 @@ export function buildData(R, mode = 'pvp', now = Date.now()){
   /* ---------- guns (tkm_guns1) ---------- */
   const guns = items.filter(i => has(i,'gun') && !has(i,'preset')).map(g => {
     const p = g.properties || {};
-    return {n: iname(g.id), sn: isname(g.id), ic: g.iconLink, im: g.image512pxLink || g.gridImageLink || g.iconLink, p: g.avg24hPrice || null, bf: bestBuy(g),
+    return {n: iname(g.id), sn: isname(g.id), ic: g.iconLink, im: ((p.defaultPreset && IT[p.defaultPreset] && IT[p.defaultPreset].image512pxLink) || g.image512pxLink || g.gridImageLink || g.iconLink),   /* picture of the assembled default build, not the bare receiver */ p: g.avg24hPrice || null, bf: bestBuy(g),
       pr: p.caliber ? {cal: p.caliber, erg: p.ergonomics, rec: p.recoilVertical, rof: p.fireRate} : null};
   }).filter(g => g.n);
   pack.tkm_guns1 = wrap(guns); stats.guns = guns.length;
