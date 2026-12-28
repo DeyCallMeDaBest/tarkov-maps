@@ -8,13 +8,25 @@
 
 /* ============ CATEGORIES ============ */
 const CATS = {
-  extract: {label: "PMC Extracts", color: "var(--extract)"}, scavx: {label: "Scav Extracts", color: "var(--scavx)"}, transit: {label: "Transits", color: "var(--transit)"},
-  quest: {label: "Quest Guide", color: "var(--quest)"}, qapi: {label: "Quest Objectives (live)", color: "var(--qapi)"}, key: {label: "Keys & Locks", color: "var(--key)"},
-  loot: {label: "Loot", color: "var(--loot)"}, hazard: {label: "Hazards", color: "var(--hazard)"}, boss: {label: "Boss spawn zones", color: "var(--boss)"},
-  gun: {label: "Mounted Guns", color: "var(--gun)"}, spawn: {label: "PMC Spawns", color: "var(--spawn)"}, land: {label: "Landmarks", color: "var(--land)"},
-  lbl: {label: "Place names", color: "#a9bad2"}, sw: {label: "Switches", color: "#2dd4bf"}, cont: {label: "Containers & stashes", color: "#6b7a90"},
-  looseloot: {label: "Loose loot spawns", color: "#d8b4fe"}, gem: {label: "Item spawns (notable)", color: "#f0abfc"}, btr: {label: "BTR stops", color: "#94a3b8"},
-  pin: {label: "My Pins", color: "var(--pin)"}
+  extract: {label: "Extracts", color: "var(--extract)", tip: "PMC and shared extracts. Lettered green squares. Click one for exactly how to use it (keys, switches, flares, payment)."},
+  scavx: {label: "Scav extracts", color: "var(--scavx)", tip: "Exits only usable when you play as a Scav."},
+  transit: {label: "Transits", color: "var(--transit)", tip: "Doors that carry your raid on to another map. Not an extract: you still have to extract on the next map."},
+  quest: {label: "Mission guides", color: "var(--quest)", tip: "Hand-written walkthrough markers for popular missions (stars)."},
+  qapi: {label: "Mission objectives", color: "var(--qapi)", tip: "Yellow rings: the exact spot of every mission objective on this map, from the game data. Hidden for missions you ticked as done."},
+  key: {label: "Keys & locks", color: "var(--key)", tip: "Every locked door and what key opens it, with the key's current price."},
+  loot: {label: "Loot areas", color: "var(--loot)", tip: "Hand-picked high-value loot areas."},
+  hazard: {label: "Hazards", color: "var(--hazard)", tip: "Minefields, sniper zones and artillery strike zones. Red outlines are deadly areas."},
+  boss: {label: "Boss zones", color: "var(--boss)", tip: "Where each boss can spawn on this map, with the chance for your game mode (PvE or PvP)."},
+  gun: {label: "Mounted guns", color: "var(--gun)", tip: "Stationary machine guns and grenade launchers."},
+  spawn: {label: "PMC spawns", color: "var(--spawn)", tip: "Where PMCs start the raid. Click the one you spawned at to get directions."},
+  land: {label: "Landmarks", color: "var(--land)", tip: "Big recognisable places to orient yourself."},
+  lbl: {label: "Place names", color: "#a9bad2", tip: "Names of areas written on the map."},
+  sw: {label: "Switches", color: "#2dd4bf", tip: "Power switches, levers and buttons (some extracts need them)."},
+  cont: {label: "Containers", color: "#6b7a90", tip: "Every lootable container and hidden stash. Many dots: turn on only when you need it."},
+  looseloot: {label: "Loose loot", color: "#d8b4fe", tip: "Spots where specific items can spawn lying in the open. Click a dot to see which items."},
+  gem: {label: "Notable loot", color: "#f0abfc", tip: "Researched spawns of rare or valuable items and keys."},
+  btr: {label: "BTR stops", color: "#94a3b8", tip: "Where the BTR armoured taxi stops (maps that have one)."},
+  pin: {label: "My pins", color: "var(--pin)", tip: "Notes you (and your squad) dropped on the map."}
 };
 const DEF_ON = {extract: 1, scavx: 0, transit: 1, quest: 1, qapi: 1, key: 1, loot: 1, hazard: 1, boss: 1, gun: 1, spawn: 0, land: 1, lbl: 1, sw: 1, cont: 0, looseloot: 0, gem: 1, btr: 0, pin: 1};
 const colorOf = c => ({extract: "#4ade80", scavx: "#7dd3fc", transit: "#a78bfa", quest: "#fbbf24", qapi: "#fde047", key: "#22d3ee", loot: "#fb923c", hazard: "#f87171", boss: "#ef4444", gun: "#facc15", spawn: "#e2e8f0", land: "#f472b6", lbl: "#a9bad2", sw: "#2dd4bf", cont: "#6b7a90", looseloot: "#d8b4fe", gem: "#f0abfc", btr: "#94a3b8", pin: "#ffffff"})[c];
@@ -573,7 +585,7 @@ function mpDrawLayers(ctx){
   Object.entries(CATS).forEach(([cat, c2]) => {
     const on = S.focus ? !!FOCUS_ON[cat] : (lst[cat] !== undefined ? !!lst[cat] : !!DEF_ON[cat]);
     if (on) S.groups[cat].addTo(leaf);
-    const bt = el('div', {class: 'tg' + (on ? ' on' : ''), data: {cat}}, `<span class="dot" style="background:${c2.color}"></span>${c2.label}`);
+    const bt = el('div', {class: 'tg' + (on ? ' on' : ''), data: {cat}, title: (c2.tip || '') + ' Click to show or hide.', 'aria-pressed': on ? 'true' : 'false'}, `<span class="dot" style="background:${c2.color}"></span>${c2.label}`);
     bt.onclick = () => mpLayerSet(cat, !leaf.hasLayer(S.groups[cat]), true);   /* just shows/hides the layer group — never a re-render */
     row.appendChild(bt);
   });
@@ -1194,7 +1206,7 @@ function mpHideDetail(it){
 }
 function mpHideoutPanel(ctx, st){
   const list = mpHideList(st);
-  const s = mpSec('hideout', '🏠 Hideout item needs (live)' + (list ? ` — ${list.length} items` : ''), false, `<div class="note">${ALWAYS_TAKE}</div><div class="body2" style="padding:2px 6px 8px"></div>`);
+  const s = mpSec('hideout', '🏠 Hideout item needs' + (list ? ` — ${list.length} items` : ''), false, `<div class="note">${ALWAYS_TAKE}</div><div class="body2" style="padding:2px 6px 8px"></div>`);
   mpLazy(s, body => {
     const box = body.querySelector('.body2');
     if (!list){ box.innerHTML = '<div class="note">Could not load live hideout data (internet needed).</div>'; return; }
@@ -1222,7 +1234,7 @@ function mpMetaPanel(){
   document.getElementById('side').appendChild(s);
 }
 function mpAmmoPanel(ctx, am){
-  const s = mpSec('ammo', '🔫 Ammo cheat sheet (live)', false, `<div class="lvlrow">Caliber: <select id="calsel" style="flex:1;padding:4px;border:1px solid var(--line);border-radius:5px;background:#10141b;color:var(--text)"></select></div><div class="body3" style="padding:2px 6px 8px"></div>`);
+  const s = mpSec('ammo', '🔫 Ammo cheat sheet', false, `<div class="lvlrow">Caliber: <select id="calsel" style="flex:1;padding:4px;border:1px solid var(--line);border-radius:5px;background:#10141b;color:var(--text)"></select></div><div class="body3" style="padding:2px 6px 8px"></div>`);
   mpLazy(s, body => {
     const box = body.querySelector('.body3');
     if (!am || !am.length){ box.innerHTML = '<div class="note">Could not load ammo data (internet needed).</div>'; return; }
