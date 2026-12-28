@@ -15,7 +15,7 @@ const LS = {
 };
 T.LS = LS;
 /* v1 kept megabytes of game data in localStorage (quota fights, stale copies). v2 keeps ONLY personal keys there. */
-const PERSONAL_KEYS = /^tkm_(pins|dead|routes|rdead|done|qdone|squad|name|lvl|layers|last|mode|ui|seen|focus)$/;
+const PERSONAL_KEYS = /^tkm_(pins|dead|routes|rdead|done|qdone|squad|name|lvl|layers|last|mode|ui|seen|focus|kit)$/;
 (function purgeLegacyCaches(){
   try{
     const kill = [];

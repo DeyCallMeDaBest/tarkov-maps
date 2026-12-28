@@ -9,7 +9,7 @@
 const NODATA = "This table isn't in the game-data file right now — it is rebuilt every 6 hours";
 const FRESH = 'current prices (data refreshed every 6 h)';
 const META_LABEL = 'Community meta, last reviewed for 1.0.6 (July 2026) — stats and prices below are current data';
-const MINE = ['weapons', 'ammo', 'gear', 'builds', 'bosses', 'hideout', 'money', 'kit'];
+const MINE = ['weapons', 'ammo', 'gear', 'builds', 'bosses', 'hideout', 'money'];   /* 'kit' is rebuilt in kit.js */
 const lc = s => String(s == null ? '' : s).toLowerCase();
 const pic = (src, sz, eager) => src ? '<img src="' + esc(src) + '"' + (eager ? '' : ' loading="lazy"') + (sz ? ' style="width:' + sz + 'px;height:' + sz + 'px;object-fit:contain"' : '') + ' alt="">' : '';
 /* an item name that opens the shared item card when clicked */
