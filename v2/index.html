@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0f1318">
+<title>Tarkov Tactical Maps</title>
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="css/app.css?v=2.0.0">
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <a id="logo" href="#/map">TARKOV <span>MAPS</span></a>
+    <nav id="nav"></nav>
+    <div id="searchwrap">
+      <input id="gsearch" type="search" autocomplete="off" spellcheck="false" placeholder="Search everything — missions, items, keys, extracts, places…  ( / )">
+      <div id="sres"></div>
+    </div>
+    <div id="modesw" title="Which game mode you play. Boss spawn chances and flea prices differ between PvE and PvP.">
+      <span data-m="pve">PvE</span><span data-m="pvp">PvP</span>
+    </div>
+    <label class="hlvl" title="Your PMC level. Used to mark missions, builds and trader offers you can't get yet. Leave blank to show everything."><span>My level</span><input id="hdr-lvl" type="number" min="1" max="79" placeholder="–"></label>
+    <span id="datachip" class="dchip">loading…</span>
+  </header>
+  <main id="view"></main>
+</div>
+<div id="bootload"><div class="spin"></div><div>Loading game data…</div></div>
+<div id="notes"></div>
+<div id="detail">
+  <button class="close" id="dclose" title="close (Esc)">✕</button>
+  <span class="cat" id="dcat"></span>
+  <h3 id="dtitle"></h3>
+  <div id="dbody"></div>
+</div>
+<noscript><div class="errbox">This app needs JavaScript.</div></noscript>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="js/curated.js?v=2.0.0"></script>
+<script src="js/core.js?v=2.0.0"></script>
+<script src="js/map.js?v=2.0.0"></script>
+<script src="js/tools.js?v=2.0.0"></script>
+<script src="js/pages.js?v=2.0.0"></script>
+<script src="js/missions.js?v=2.0.0"></script>
+<script>T.boot();</script>
+</body>
+</html>
