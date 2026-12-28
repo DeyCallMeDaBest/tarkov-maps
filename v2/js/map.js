@@ -1209,12 +1209,12 @@ function mpHideoutPanel(ctx, st){
   document.getElementById('side').appendChild(s);
 }
 function mpMetaPanel(){
-  const s = mpSec('meta', '🏆 Meta tier list — guns & ammo (patch 1.0.6 era)', false, `<div class="note">Community-ranked meta as of <b>mid-July 2026</b>, weighed across recoil control, ergonomics, ammo penetration/damage, velocity, mod cost and availability. This is the compact version — open the <b>🔫 Weapons</b> tab up top for the full-screen tier list with images, stats and live prices, <b>🔧 Builds</b> for part-by-part builds, and <b>🎒 My Kit</b> to check what you're carrying.</div>`);
+  const s = mpSec('meta', '🏆 Meta tier list — guns & ammo (last reviewed 1.0.6)', false, `<div class="note">Community-ranked meta as of <b>mid-July 2026</b>, weighed across recoil control, ergonomics, ammo penetration/damage, velocity, mod cost and availability. This is the compact version — open the <b>🔫 Weapons</b> tab up top for the full-screen tier list with images, stats and live prices, <b>🔧 Builds</b> for part-by-part builds, and <b>🎒 My Kit</b> to check what you're carrying.</div>`);
   mpLazy(s, b => {
     T.META_TIERS.forEach(([tier, color, rows]) => {
       rows.forEach(([nm, why]) => {
         const d = el('div', {class: 'item', data: {n: ('tier ' + tier + ' ' + nm).toLowerCase()}}, `<span class="ic" style="background:${color}">${tier}</span><span class="t"><b>${nm}</b><small>click for build & reasoning</small></span>`);
-        d.onclick = () => openDetail({cat: 'gun', name: '[' + tier + '-tier] ' + nm, sub: 'Meta assessment · patch 1.0.6 era · community + stat-weighted', body: '<p>' + why + '</p><p style="font-size:11px;color:var(--dim)">Weighting: pen/damage of best available ammo > recoil control > ergonomics > velocity/range > cost & mod availability. Metas shift each patch — cross-check the 🎯 AP list (live) when a new patch drops.</p>'});
+        d.onclick = () => openDetail({cat: 'gun', name: '[' + tier + '-tier] ' + nm, sub: 'Meta assessment · community tiers last reviewed for 1.0.6 (July 2026) · stats are current data', body: '<p>' + why + '</p><p style="font-size:11px;color:var(--dim)">Weighting: pen/damage of best available ammo > recoil control > ergonomics > velocity/range > cost & mod availability. Metas shift each patch — cross-check the 🎯 AP list (live) when a new patch drops.</p>'});
         b.appendChild(d);
       });
     });
