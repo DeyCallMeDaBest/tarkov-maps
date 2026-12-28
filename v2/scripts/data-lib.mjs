@@ -250,7 +250,8 @@ export function buildData(R, mode = 'pvp', now = Date.now()){
     // faction fallback / extra extracts from sibling map versions (Ground Zero 21+ lacks faction tags and the 1-20 extracts)
     const sib = cands.slice(1).flatMap(c => c.extracts || []).map(e => ({name: clean(tx(ME,e.name), e.name), faction: e.faction, position: e.position}));
     const bossMax = {};
-    (m.bosses || []).forEach(b => { const n = mobName(b.mob); if (!n) return; bossMax[n] = Math.max(bossMax[n] || 0, b.spawnChance || 0); });
+    const isPmcBot = b => /^pmc(bear|usec)$/i.test(b.mob || '') || /^(BEAR|USEC)$/.test(mobName(b.mob));   // AI PMCs are in every PvE raid — not a boss
+    (m.bosses || []).forEach(b => { if (isPmcBot(b)) return; const n = mobName(b.mob); if (!n) return; bossMax[n] = Math.max(bossMax[n] || 0, b.spawnChance || 0); });
     const extracts = (m.extracts || []).filter(e => e.position).map(e => {
       const name = clean(tx(ME,e.name), e.name);
       const s = sib.find(x => x.name === name);
@@ -279,7 +280,7 @@ export function buildData(R, mode = 'pvp', now = Date.now()){
     (m.extracts || []).filter(e => e.position).forEach((e, i) => { if (d.extracts[i] && e.outline && e.outline.length >= 3) d.extracts[i].outline = OL(e.outline); });
     (m.hazards || []).filter(h => h.position).forEach((h, i) => { if (d.hazards[i]){ d.hazards[i].type = h.hazardType || ''; if (h.outline && h.outline.length >= 3) d.hazards[i].outline = OL(h.outline); } });
     ((m.artillery || {}).zones || []).forEach(z => { if (z.position) d.hazards.push({name: 'Artillery strike zone', type: 'artillery', position: P2(z.position), outline: OL(z.outline)}); });
-    d.bossDetail = (m.bosses || []).map(b => {
+    d.bossDetail = (m.bosses || []).filter(b => !isPmcBot(b)).map(b => {
       const zones = (b.spawnLocations || []).map(z => {
         const ps = z.positions || []; let pos = null;
         if (ps.length) pos = P2({x: ps.reduce((a,p) => a+p.x, 0)/ps.length, z: ps.reduce((a,p) => a+p.z, 0)/ps.length});
