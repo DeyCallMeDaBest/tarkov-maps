@@ -375,4 +375,11 @@ body.calm *,body.calm *::before,body.calm *::after{animation:none!important;tran
   .nt{min-height:34px}
   #gsearch,.hlvl input{font-size:16px}  /* stops iPhones zooming the page when a field is tapped */
 }
+/* header fits every tab on laptop screens */
+#searchwrap{flex:1 1 200px;min-width:140px;max-width:360px}
+#nav{flex:0 1 auto;min-width:0}
+@media(max-width:1750px){.nt .ni{display:none}.nt{padding:0 9px}}
+@media(max-width:1500px){.hlvl span{display:none}#top{gap:8px}.nt{padding:0 8px;font-size:12.5px}}
+@media(max-width:1180px) and (min-width:901px){.dchip{display:none}.nt{padding:0 6px;font-size:12px}}
+@media(max-width:900px){#barmini{order:-1;margin-left:0}#sidebtn{left:52px}#mapbar .barlbl{display:none}}
 /* ---- end ux.js additions ---- */
