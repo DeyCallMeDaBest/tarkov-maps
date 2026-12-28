@@ -206,16 +206,24 @@ function showTaskInfo(t){
 }
 
 /* ============ MISSION FOCUS ============ */
-function setFocus(mission){ S.focus = mission ? [mission] : null; S.guide = null; if (S.cfg) return renderMap(S.cfg.id, true); }
+/* Focus is LOCKED until the player exits it on purpose (the ✕ in the yellow bar or "Exit mission focus" in the panel).
+   It survives map switches, page changes, redraws and reloads (saved as tkm_focus). Nothing else may clear it. */
+function mpSaveFocus(){ if (S.focus && S.focus.length) LS.set('tkm_focus', S.focus); else LS.del('tkm_focus'); }
+function setFocus(mission){ S.focus = mission ? [mission] : null; S.guide = null; S.guideStart = null; mpSaveFocus(); if (S.cfg) return renderMap(S.cfg.id, true); }
 function toggleFocus(mission){
   if (!S.focus) S.focus = [mission];
-  else{ const i = S.focus.indexOf(mission); if (i >= 0) S.focus.splice(i, 1); else S.focus.push(mission); if (!S.focus.length) S.focus = null; }
-  S.guide = null; if (S.cfg) return renderMap(S.cfg.id, true);
+  else{
+    const i = S.focus.indexOf(mission);
+    if (i >= 0){ if (S.focus.length > 1) S.focus.splice(i, 1); else { toast('That is the only focused mission — use ✕ Exit mission focus to leave focus.'); return; } }
+    else S.focus.push(mission);
+  }
+  S.guide = null; mpSaveFocus(); if (S.cfg) return renderMap(S.cfg.id, true);
 }
 function inFocus(name){ return !!(S.focus && S.focus.includes(missionOf(name))); }
-function focusOnMap(mapId, mission){ S.focus = [mission]; S.guide = null; closeDetail(); return renderMap(mapId, false); }
+function focusOnMap(mapId, mission){ S.focus = [mission]; S.guide = null; S.guideStart = null; mpSaveFocus(); closeDetail(); return renderMap(mapId, false); }
 function drawGuide(startLL){
   if (!S.focus || !S.focusPts.length || !S.leaf) return;
+  S.guideStart = {map: S.cfg && S.cfg.id, ll: startLL};   /* remembered so the route is redrawn after any refresh */
   if (S.guide){ S.leaf.removeLayer(S.guide); S.guide = null; }
   const pts = S.focusPts.map(p => Array.isArray(p) ? {ll: p, name: 'Objective'} : p);
   const path = [{ll: startLL, name: 'Your spawn'}];
@@ -478,7 +486,7 @@ function mpBuildSkeleton(root){
   const pick = root.querySelector('#mappick');
   MAPS.forEach(m => {
     const b = el('div', {class: 'mp', data: {id: m.id}}, esc(m.label));
-    b.onclick = () => { if (S.cfg && S.cfg.id !== m.id){ S.focus = null; S.guide = null; } renderMap(m.id); };
+    b.onclick = () => { if (S.cfg && S.cfg.id !== m.id){ S.guide = null; S.guideStart = null; } renderMap(m.id); };   /* mission focus stays locked across maps */
     pick.appendChild(b);
   });
   root.querySelector('#sidebtn').onclick = e => { e.stopPropagation(); root.querySelector('#side').classList.toggle('open'); };
@@ -567,6 +575,7 @@ async function mpDraw(id, keepView){
   mpBuildSidebar(ctx, {conts, qn, hide, ammo, goons});
   sideEl.scrollTop = sideScroll;
   hiPending(); /* if a cross-map jump requested a marker, select + ring it now */
+  mpFocusBar();
   mpAfterDraw(ctx);
 }
 
@@ -772,7 +781,14 @@ function mpWireMap(ctx){
 }
 function mpFocusBar(){
   const fb = document.getElementById('focusbar'); if (!fb) return;
-  if (S.focus){ fb.innerHTML = `🎯 Focused: <b>${S.focus.join(' + ')}</b> — click the white spawn dot where you spawned to draw your route. Add more missions with the ➕ in the Missions panel. <u onclick="setFocus(null)">✕ exit focus</u>`; fb.style.display = 'block'; }
+  if (S.focus){
+    const none = !(S.focusPts && S.focusPts.length);
+    fb.innerHTML = `🔒 Mission focus: <b>${S.focus.join(' + ')}</b> — ` + (none
+      ? `nothing for this mission is marked on <b>${S.cfg ? S.cfg.label : 'this map'}</b>. Pick the mission's map above (focus stays locked), or`
+      : `only its markers are shown. Click the white spawn dot where you spawned to draw your route. Add missions with ➕ in the Missions panel.`) +
+      ` <u onclick="setFocus(null)">✕ exit focus</u>`;
+    fb.style.display = 'block';
+  }
   else fb.style.display = 'none';
 }
 function mpChips(ctx){
@@ -1261,6 +1277,7 @@ function mpAmmoPanel(ctx, am){
 
 /* ============ AFTER DRAW: things a cross-map jump asked for ============ */
 function mpAfterDraw(ctx){
+  if (S.focus && S.guideStart && S.guideStart.map === ctx.cfg.id && S.focusPts.length){ try{ drawGuide(S.guideStart.ll); }catch(e){} }
   const p = MPG.pend; MPG.pend = {};
   if (p.layer) mpLayerSet(p.layer, true, false);
   if (p.place && p.place.map === ctx.cfg.id) mpShowPlace(p.place);
@@ -1432,7 +1449,7 @@ T.search.add(q => {
 /* Guides (curated markers, all maps) */
 function mpGotoCurated(c){
   /* mission focus hides other missions' markers — leave it so the target can be drawn */
-  if (S.focus && !(c.cat === 'quest' && inFocus(c.name))){ S.focus = null; S.guide = null; S.pendingHi = (c.name || '').toLowerCase(); if (mpActive() && S.cfg.id === c.map) mpDrawSafe(c.map, true); else renderMap(c.map); return; }
+  if (S.focus && c.cat === 'quest' && !inFocus(c.name)){ S.focus.push(missionOf(c.name)); S.guide = null; mpSaveFocus(); S.pendingHi = (c.name || '').toLowerCase(); if (mpActive() && S.cfg.id === c.map) mpDrawSafe(c.map, true); else renderMap(c.map); return; }   /* add it to the locked focus instead of dropping the focus */
   gotoMarker(c.map, c.name);
 }
 T.search.add(q => {
@@ -1465,8 +1482,7 @@ document.addEventListener('keydown', e => {
     const d = document.getElementById('detail');
     if (d && d.classList.contains('open')) return;   /* core closes the drawer first; the next Esc lands here */
     if (EXR.on) clearExFocus();
-    else if (MPG.itemHi) mpClearItem();
-    else if (S.focus) setFocus(null);
+    else if (MPG.itemHi) mpClearItem();   /* Esc never exits mission focus — only the ✕ does */
   }
   else if (k === 'c') catBtn('cont');
   else if (k === 's') catBtn('spawn');

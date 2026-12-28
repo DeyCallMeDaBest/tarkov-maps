@@ -15,7 +15,7 @@ const LS = {
 };
 T.LS = LS;
 /* v1 kept megabytes of game data in localStorage (quota fights, stale copies). v2 keeps ONLY personal keys there. */
-const PERSONAL_KEYS = /^tkm_(pins|dead|routes|rdead|done|qdone|squad|name|lvl|layers|last|mode|ui|seen)$/;
+const PERSONAL_KEYS = /^tkm_(pins|dead|routes|rdead|done|qdone|squad|name|lvl|layers|last|mode|ui|seen|focus)$/;
 (function purgeLegacyCaches(){
   try{
     const kill = [];
@@ -34,7 +34,7 @@ const S = window.S = {
   lvl: LS.raw('tkm_lvl') || '', squad: LS.raw('tkm_squad') || '', name: LS.raw('tkm_name') || '',
   mode: (LS.raw('tkm_mode') === 'pvp') ? 'pvp' : 'pve',
   syncTimer: null, syncBusy: false,
-  focus: null, guide: null, focusPts: [], focusExits: [], lastExtracts: [], items: {}
+  focus: (f => (Array.isArray(f) && f.length && f.every(x => typeof x === 'string')) ? f : null)(LS.get('tkm_focus', null)), guide: null, guideStart: null, focusPts: [], focusExits: [], lastExtracts: [], items: {}
 };
 if (!Array.isArray(S.pins)) S.pins = [];
 S.pins.forEach(p => { if (p && !p.id) p.id = Math.random().toString(36).slice(2, 10); });
